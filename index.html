@@ -3,18 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أوديب ملكًا</title>
-<style>
-  html,body{height:100%;margin:0}
-  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#120B08;color:#F3E6C8;font-family:"Times New Roman",serif;text-align:center;padding:24px;box-sizing:border-box}
-  .gr{color:#D9B36A;font-style:italic;font-size:18px;letter-spacing:1px}
-  h1{margin:0;font-size:56px}
-  p{margin:0;font-size:18px;color:#D8C7A6}
-</style>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#120B08">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%236B1420%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23D9B36A%27 font-family=%27serif%27%3E%CE%9F%3C/text%3E%3C/svg%3E">
+<title>أوديب ملكًا · MYTHOS UNVEILED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-  <div class="gr" lang="el" dir="ltr">Οἰδίπους Τύραννος</div>
-  <h1>أوديب ملكًا</h1>
-  <p>الموقع قيد الإعداد</p>
+<main class="app ">
+<span class="em" aria-hidden="true" style="left:10%;animation-delay:0s"></span><span class="em" aria-hidden="true" style="left:30%;animation-delay:2.2s"></span><span class="em" aria-hidden="true" style="left:55%;animation-delay:4.1s"></span><span class="em" aria-hidden="true" style="left:77%;animation-delay:1.1s"></span><span class="em" aria-hidden="true" style="left:90%;animation-delay:5.3s"></span>
+<header class="home-head">
+<div class="gr" lang="el">Οἰδίπους Τύραννος</div>
+<h1>أوديب ملكًا</h1>
+</header>
+<div class="hero" aria-hidden="true"><div class="disc"></div><img src="assets/bust.png" alt="" width="780" height="482"></div>
+<div class="stage" id="stage"><div class="ring"><article class="panel" data-d="0"><img src="assets/scene.jpg" alt="مشهد من فيديو قصة أوديب"><h2>الحكاية</h2><p>قصة أوديب كاملة في فيديو من دقيقتين ونصف.</p><a class="pill" href="story.html">شاهد</a></article><article class="panel" data-d="1"><div class="num">02</div><h2>النص والترجمة</h2><p>الأصل اليوناني للمقطع وترجمته إلى العربية.</p><a class="pill" href="text.html">ادخل</a></article><article class="panel" data-d="2"><div class="num">03</div><h2>اللغة والتحليل</h2><p>تحليل صرفي ونحوي لكل كلمة في الأبيات.</p><a class="pill" href="analysis.html">ادخل</a></article><article class="panel" data-d="3"><div class="num">04</div><h2>السياق والتفسير</h2><p>سوفوكليس وعصره والأسطورة ودلالة المقطع.</p><a class="pill" href="context.html">ادخل</a></article></div></div>
+<div class="ctl">
+<button class="round" type="button" id="prev" aria-label="السابق"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="n" id="n" aria-live="polite">1 / 4</div>
+<button class="round" type="button" id="next" aria-label="التالي"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+</div>
+<p class="sub">تراجيديا سوفوكليس · الأبيات 1357 إلى 1368</p>
+<p class="foot"><a href="team.html" lang="en" dir="ltr">MYTHOS UNVEILED · Class 2027</a></p>
+</main>
+<script>
+(function(){
+var ps=[].slice.call(document.querySelectorAll('.panel')),a=0,touched=false,n=document.getElementById('n');
+function draw(){ps.forEach(function(p,i){var d=(i-a+4)%4;p.dataset.d=d;p.setAttribute('aria-hidden',d===0?'false':'true');
+  var l=p.querySelector('a');if(l)l.tabIndex=d===0?0:-1;});n.textContent=(a+1)+' / 4';}
+function go(k,user){a=(a+k+4)%4;if(user)touched=true;draw();}
+document.getElementById('next').onclick=function(){go(1,true)};
+document.getElementById('prev').onclick=function(){go(-1,true)};
+ps.forEach(function(p,i){p.addEventListener('click',function(e){if(p.dataset.d!=='0'){e.preventDefault();a=i;touched=true;draw();}})});
+var st=document.getElementById('stage'),x0=null;
+st.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+st.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)go(dx>0?1:-1,true)},{passive:true});
+document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')go(1,true);if(e.key==='ArrowRight')go(-1,true)});
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!rm)setInterval(function(){if(!touched&&!document.hidden)go(1,false)},3600);
+draw();
+})();
+</script>
 </body>
 </html>
