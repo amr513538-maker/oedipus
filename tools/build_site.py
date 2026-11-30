@@ -16,7 +16,7 @@ CHEV_R = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fil
 CHEV_L = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>'
 
 
-def page(fname, title, body, script='', cls=''):
+def page(fname, title, body, script='', cls='', head=''):
     doc = f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -28,7 +28,7 @@ def page(fname, title, body, script='', cls=''):
 <title>{E(title)}</title>
 {FONTS}
 <link rel="stylesheet" href="assets/site.css">
-</head>
+{head}</head>
 <body>
 <main class="app {cls}">
 {body}
@@ -51,7 +51,7 @@ def nxt(href, label):
 
 # ------------------------------------------------------------------ home
 panels = [
-    ('story.html', '<img src="assets/scene.jpg" alt="مشهد من فيديو قصة أوديب">', 'الحكاية', 'قصة أوديب كاملة في فيديو من دقيقتين ونصف.', 'شاهد'),
+    ('story.html', '<img src="assets/scene.webp" alt="مشهد من فيديو قصة أوديب">', 'الحكاية', 'قصة أوديب كاملة في فيديو من دقيقتين ونصف.', 'شاهد'),
     ('text.html', '<div class="num">02</div>', 'النص والترجمة', 'الأصل اليوناني للمقطع وترجمته إلى العربية.', 'ادخل'),
     ('analysis.html', '<div class="num">03</div>', 'اللغة والتحليل', 'تحليل صرفي ونحوي لكل كلمة في الأبيات.', 'ادخل'),
     ('context.html', '<div class="num">04</div>', 'السياق والتفسير', 'سوفوكليس وعصره والأسطورة ودلالة المقطع.', 'ادخل'),
@@ -65,7 +65,7 @@ home = f'''{embers}
 <div class="gr" lang="el">Οἰδίπους Τύραννος</div>
 <h1>أوديب ملكًا</h1>
 </header>
-<div class="hero" aria-hidden="true"><div class="disc"></div><img src="assets/bust.png" alt="" width="780" height="482"></div>
+<div class="hero" aria-hidden="true"><div class="disc"></div><img src="assets/bust.webp" alt="" width="640" height="395" fetchpriority="high" decoding="async"></div>
 <div class="stage" id="stage"><div class="ring">{ph}</div></div>
 <div class="ctl">
 <button class="round" type="button" id="prev" aria-label="السابق">{CHEV_R}</button>
@@ -92,7 +92,7 @@ if(!rm)setInterval(function(){if(!touched&&!document.hidden)go(1,false)},3600);
 draw();
 })();
 </script>'''
-page('index.html', 'أوديب ملكًا · MYTHOS UNVEILED', home, home_js)
+page('index.html', 'أوديب ملكًا · MYTHOS UNVEILED', home, home_js, head='<link rel="preload" as="image" href="assets/bust.webp" type="image/webp">\n')
 
 # ------------------------------------------------------------------ text & translation
 TX = [
@@ -202,7 +202,7 @@ ST = [
   + row('كريون <span class="k">· شقيق يوكاستا</span>', 'يحمل رسالة أبولو من دلفي، ويتهمه أوديب بالتآمر عليه.')
   + row('تيريسياس <span class="k">· العرّاف الأعمى</span>', 'يتردد ثم يخبر أوديب بأنه هو القاتل الذي يبحث عنه.')
   + row('لايوس <span class="k">· الملك السابق</span>', 'والد أوديب الحقيقي. لا يظهر على المسرح، والبحث عن قاتله يكشف الحقيقة.')),
- ('ملخص الأسطورة', '<img src="assets/scene.jpg" alt="أوديب ويوكاستا في مشهد من الفيديو">'
+ ('ملخص الأسطورة', '<img src="assets/scene.webp" alt="أوديب ويوكاستا في مشهد من الفيديو">'
   + row('<span class="k gr">1</span> النبوءة', 'نبوءة تحذّر لايوس: ابنه سيقتله ويتزوج أمه. يُترك الطفل في الجبال فينقذه راعٍ.')
   + row('<span class="k gr">2</span> الطريق', 'يهرب أوديب من كورنث، ويقتل في الطريق رجلًا غريبًا هو أبوه لايوس.')
   + row('<span class="k gr">3</span> العرش', 'يحل لغز أبي الهول، فيُنصَّب ملكًا على طيبة ويتزوج يوكاستا.')
@@ -279,8 +279,8 @@ marks = ''.join(f'<b style="left:{t/DUR*100:.1f}%"></b>' for t, _, _ in CH)
 story = f'''{bar('01')}
 <h1>الحكاية</h1>
 <div class="screen"><div class="frame" id="frame">
-<video id="v" controls playsinline preload="metadata" poster="assets/ch1.jpg">
-<source src="assets/oedipus.mp4" type="video/mp4">
+<video id="v" controls playsinline preload="auto" poster="assets/ch1.jpg">
+<source src="assets/oedipus-v2.mp4" type="video/mp4">
 متصفحك لا يدعم تشغيل الفيديو.
 </video>
 </div></div>
