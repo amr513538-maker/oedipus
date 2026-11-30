@@ -279,12 +279,13 @@ marks = ''.join(f'<b style="left:{t/DUR*100:.1f}%"></b>' for t, _, _ in CH)
 story = f'''{bar('01')}
 <h1>الحكاية</h1>
 <div class="screen"><div class="frame" id="frame">
-<video id="v" controls playsinline preload="auto" poster="assets/ch1.jpg">
-<source src="assets/oedipus-v2.mp4" type="video/mp4">
-متصفحك لا يدعم تشغيل الفيديو.
-</video>
+<video id="v" controls playsinline preload="auto" poster="assets/ch1.jpg" src="assets/oedipus-lite.mp4">متصفحك لا يدعم تشغيل الفيديو.</video>
 </div></div>
-<div class="track" aria-hidden="true"><i id="fill" style="width:0"></i>{marks}</div>
+<div class="track" aria-hidden="true"><u id="bufbar" style="width:0"></u><i id="fill" style="width:0"></i>{marks}</div>
+<div class="q"><span>الجودة</span>
+<button class="qb" type="button" data-src="assets/oedipus-lite.mp4" aria-pressed="true">خفيفة</button>
+<button class="qb" type="button" data-src="assets/oedipus-v2.mp4" aria-pressed="false">عالية</button>
+<span class="buf" id="buf" aria-live="polite"></span></div>
 <div class="chaps">{chs}</div>
 {nxt('text.html', 'التالي: النص والترجمة')}'''
 story_js = '''<script>
@@ -295,6 +296,18 @@ function mark(){var t=v.currentTime,k=0;cs.forEach(function(c,i){if(t>=+c.datase
 cs.forEach(function(c){c.onclick=function(){v.currentTime=+c.dataset.t;var p=v.play();if(p&&p.catch)p.catch(function(){});
   fr.classList.remove('tilt');void fr.offsetWidth;fr.classList.add('tilt');mark();fr.scrollIntoView({block:'nearest',behavior:'smooth'})}});
 v.addEventListener('timeupdate',mark);v.addEventListener('seeked',mark);mark();
+var buf=document.getElementById('buf'),bb=document.getElementById('bufbar'),qs=[].slice.call(document.querySelectorAll('.qb')),busy=false;
+function prog(){var d=v.duration||D,e=0;for(var i=0;i<v.buffered.length;i++){if(v.buffered.start(i)<=v.currentTime+0.5)e=Math.max(e,v.buffered.end(i))}
+  var p=Math.min(100,Math.round(e/d*100));bb.style.width=p+'%';if(!busy)buf.textContent=p>=100?'تم تحميل الفيديو كاملًا':(p>0?'تم تحميل '+p+'%':'');}
+v.addEventListener('progress',prog);v.addEventListener('timeupdate',prog);
+v.addEventListener('waiting',function(){busy=true;buf.textContent='جاري التحميل…'});
+['playing','canplay','seeked'].forEach(function(n){v.addEventListener(n,function(){busy=false;prog()})});
+function setQ(src,keep){var t=v.currentTime,pl=!v.paused;qs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.src===src?'true':'false')});
+  if(v.getAttribute('src')===src)return;v.setAttribute('src',src);v.load();bb.style.width='0';
+  if(keep)v.addEventListener('loadedmetadata',function h(){v.removeEventListener('loadedmetadata',h);v.currentTime=t;if(pl){var p=v.play();if(p&&p.catch)p.catch(function(){})}});
+  try{localStorage.setItem('oedipus-q',src)}catch(e){}}
+qs.forEach(function(b){b.onclick=function(){setQ(b.dataset.src,true)}});
+try{var sv=localStorage.getItem('oedipus-q');if(sv&&qs.some(function(b){return b.dataset.src===sv}))setQ(sv,false)}catch(e){}
 })();
 </script>'''
 page('story.html', 'الحكاية · أوديب ملكًا', story, story_js)
