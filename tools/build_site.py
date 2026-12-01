@@ -27,7 +27,7 @@ def page(fname, title, body, script='', cls='', head=''):
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%236B1420%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23D9B36A%27 font-family=%27serif%27%3E%CE%9F%3C/text%3E%3C/svg%3E">
 <title>{E(title)}</title>
 {FONTS}
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=3">
 {head}</head>
 <body>
 <main class="app {cls}">
@@ -233,7 +233,7 @@ analysis = f'''{bar2('03', 'اللغة والتحليل')}
 </article>
 </div></div>
 {nav3('context.html', 'السياق والتفسير')}'''
-analysis_js = '<script src="assets/analysis-data.js"></script>\n<script>\n' + DECK_JS + '''(function(){
+analysis_js = '<script src="assets/analysis-data.js?v=3"></script>\n<script>\n' + DECK_JS + '''(function(){
 var L=window.LINES,N=L.length,TOTAL=0,li=0,wi=0,isW=true,$=function(i){return document.getElementById(i)},kit=deckKit($('sw'),$('deck')),
  ps=[].slice.call($('pills').children);
 L.forEach(function(l){TOTAL+=l.words.length});
