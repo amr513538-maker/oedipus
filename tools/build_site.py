@@ -94,88 +94,192 @@ draw();
 </script>'''
 page('index.html', 'أوديب ملكًا · MYTHOS UNVEILED', home, home_js, head='<link rel="preload" as="image" href="assets/bust.webp" type="image/webp">\n')
 
+# ------------------------------------------------------------------ shared pieces of the deck screens
+def bar2(n, title):
+    return (f'<div class="bar"><a class="back" href="index.html">{CHEV_R}<span>الرئيسية</span></a>'
+            f'<h1>{title}</h1><span class="count s">{n} / 04</span></div>')
+
+
+def nav3(end_href, end_label):
+    return (f'<div class="nav3"><button class="round" type="button" id="pv" aria-label="السابق">{CHEV_R}</button>'
+            f'<div class="cnt" aria-live="polite"><b id="c1"></b><small id="c2"></small></div>'
+            f'<button class="pill" type="button" id="nx"><span id="nxl">التالي</span>{CHEV_L}</button>'
+            f'<a class="pill" id="end" href="{end_href}" hidden><span>{end_label}</span>{CHEV_L}</a></div>')
+
+
+DECK_JS = '''function deckKit(sw,deck){
+return{anim:function(dir){sw.classList.remove('nx','pv');void sw.offsetWidth;sw.classList.add(dir<0?'pv':'nx');
+  var r=deck.getBoundingClientRect();if(r.top<0)window.scrollBy(0,r.top-12)},
+ keys:function(next,prev){var x0=null,y0=0;
+  deck.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  deck.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.8){if(dx>0)next();else prev()}},{passive:true});
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')next();if(e.key==='ArrowRight')prev()})}}}
+function press(el,on){el.setAttribute('aria-pressed',on?'true':'false')}
+'''
+
 # ------------------------------------------------------------------ text & translation
+# (short name, speaker in Greek, speaker in Arabic, [(verse number, line)], translation, first analysis line)
 TX = [
- ('Οἰδίπους', 'أوديب', '', ['Οὔκουν πατρός γ’ ἂν φονεὺς', 'ἦλθον οὐδὲ νυμφίος', 'βροτοῖς ἐκλήθην ὧν ἔφυν ἄπο.'],
-  'بالتأكيد ما كنتُ لأسفك دم أبي، ولا دُعيتُ بين البشر زوجًا لتلك التي ولدتني من رحمها.'),
- ('Οἰδίπους', 'أوديب', '', ['νῦν δ’ ἄθεος μέν εἰμ’, ἀνοσίων δὲ παῖς,', 'ὁμολεχὴς δ’ ἀφ’ ὧν αὐτὸς ἔφυν τάλας.'],
-  'أما الآن فأنا ابن مدنَّس ومنبوذ من الآلهة، أنا البائس الذي وُلد من نفس الرحم الذي أنجبتُ منه أبنائي!'),
- ('Οἰδίπους', 'أوديب', '', ['εἰ δέ τι πρεσβύτερον ἔτι κακοῦ κακόν,', 'τοῦτ’ ἔλαχ’ Οἰδίπους.'],
-  'إذا كان هناك ما هو أكثر سوءًا… فكان هذا من نصيب أوديب!'),
- ('Χορός', 'الكورس', ' chorus', ['Οὐκ οἶδ’ ὅπως σε φῶ βεβουλεῦσθαι καλῶς·', 'κρείσσων γὰρ ἦσθα μηκέτ’ ὢν ἢ ζῶν τυφλός.'],
-  'لا أدري كيف أقول إنك قد أحسنت التدبير، فمن الأفضل لك أن تموت على أن تعيش أعمى.'),
+ ('أوديب 1', 'Οἰδίπους', 'أوديب', [('', 'Οὔκουν πατρός γ’ ἂν φονεὺς'), ('', 'ἦλθον οὐδὲ νυμφίος'), ('', 'βροτοῖς ἐκλήθην ὧν ἔφυν ἄπο.')],
+  'بالتأكيد ما كنتُ لأسفك دم أبي، ولا دُعيتُ بين البشر زوجًا لتلك التي ولدتني من رحمها.', 1),
+ ('أوديب 2', 'Οἰδίπους', 'أوديب', [('1360', 'νῦν δ’ ἄθεος μέν εἰμ’, ἀνοσίων δὲ παῖς,'), ('', 'ὁμολεχὴς δ’ ἀφ’ ὧν αὐτὸς ἔφυν τάλας.')],
+  'أما الآن فأنا ابن مدنَّس ومنبوذ من الآلهة، أنا البائس الذي وُلد من نفس الرحم الذي أنجبتُ منه أبنائي!', 4),
+ ('أوديب 3', 'Οἰδίπους', 'أوديب', [('1365', 'εἰ δέ τι πρεσβύτερον ἔτι κακοῦ κακόν,'), ('', 'τοῦτ’ ἔλαχ’ Οἰδίπους.')],
+  'إذا كان هناك ما هو أكثر سوءًا… فكان هذا من نصيب أوديب!', 6),
+ ('الكورس', 'Χορός', 'الكورس', [('', 'Οὐκ οἶδ’ ὅπως σε φῶ βεβουλεῦσθαι καλῶς·'), ('', 'κρείσσων γὰρ ἦσθα μηκέτ’ ὢν ἢ ζῶν τυφλός.')],
+  'لا أدري كيف أقول إنك قد أحسنت التدبير، فمن الأفضل لك أن تموت على أن تعيش أعمى.', 7),
 ]
-cards = ''
-for i, (gw, aw, cls, gls, tr) in enumerate(TX):
-    g = ''.join(f'<span class="gl" lang="el">{E(x)}</span>' for x in gls)
-    cards += (f'<div class="slot" style="animation-delay:{i*0.12:.2f}s"><button class="flip x" type="button" aria-pressed="false">'
-              f'<span class="face front{cls}" dir="ltr" style="text-align:left"><span class="who" lang="el">{gw}</span>{g}</span>'
-              f'<span class="face back" dir="rtl" style="text-align:right"><span class="who">{aw}</span><span class="tr">{E(tr)}</span></span>'
-              f'</button></div>')
-text = f'''{bar('02')}
-<h1>النص والترجمة</h1>
-<div class="hint"><p>اضغط على أي بطاقة لقلبها بين اليونانية والعربية.</p><button class="pill ghost" type="button" id="all" style="min-height:44px;padding:0 16px;font-size:15px;flex-shrink:0">ترجمة الكل</button></div>
-<div class="cards">{cards}</div>
-{nxt('analysis.html', 'التالي: اللغة والتحليل')}'''
-text_js = '''<script>
-(function(){
-var fs=[].slice.call(document.querySelectorAll('.flip')),all=document.getElementById('all');
-function on(f){return f.getAttribute('aria-pressed')==='true'}
-function sync(){all.textContent=fs.every(on)?'النص اليوناني':'ترجمة الكل'}
-fs.forEach(function(f){f.onclick=function(){f.setAttribute('aria-pressed',on(f)?'false':'true');sync()}});
-all.onclick=function(){var v=fs.every(on)?'false':'true';fs.forEach(function(f){f.setAttribute('aria-pressed',v)});sync()};
+ORN = '<div class="orn" aria-hidden="true"><i></i></div>'
+
+
+def vl(num, line):
+    n = f'<span class="vn">{num}</span>' if num else ''
+    return f'<div class="vl" lang="el">{n}{E(line)}</div>'
+
+
+ucards = ''
+for i, (nm_, sg, sa, gls, tr, ln) in enumerate(TX):
+    ucards += (f'<article class="card2 unit" data-i="{i}"{"" if i == 0 else " hidden"}>'
+               f'<div class="hd sp"><span class="sa">{sa}</span><span class="sg" lang="el">{sg}</span></div>'
+               f'<div class="bd"><div><span class="lba">النص اليوناني</span>{"".join(vl(n, t) for n, t in gls)}</div>{ORN}'
+               f'<div><span class="lba">الترجمة</span><p class="tr2">{E(tr)}</p></div>'
+               f'<a class="deep" href="analysis.html#l{ln}w1"><span>تحليل كلمات هذا المقطع</span>{CHEV_L}</a></div></article>')
+groups, trans = [], []
+for nm_, sg, sa, gls, tr, ln in TX:
+    if not groups or groups[-1][0] != sg:
+        groups.append((sg, [])); trans.append((sa, []))
+    groups[-1][1].extend(gls); trans[-1][1].append(tr)
+full = ''.join(f'<div><span class="sgl" lang="el">{sg}</span>{"".join(vl(n, t) for n, t in gls)}</div>' for sg, gls in groups) + ORN
+full += ''.join(f'<div><span class="lba">{sa}</span>{"".join(f"<p class=tr2>{E(t)}</p>" for t in trs)}</div>' for sa, trs in trans)
+n_lines = sum(len(x[3]) for x in TX)
+upills = ''.join(f'<button class="pl" type="button" data-i="{i}">{x[0]}</button>' for i, x in enumerate(TX))
+text = f'''{bar2('02', 'النص والترجمة')}
+<div class="tabs" role="group" aria-label="طريقة العرض"><button class="tab" type="button" id="tU">مقطع مقطع</button><button class="tab" type="button" id="tF">النص كاملًا</button></div>
+<nav class="pills p4" id="pills" aria-label="المقاطع">{upills}</nav>
+<div class="deck" id="deck"><div class="sw" id="sw">{ucards}
+<article class="card2 full" id="cf" hidden><div class="hd"><small>أوديب ملكًا · الأبيات 1357 إلى 1368</small><h2>النص كاملًا</h2></div><div class="bd">{full}</div></article>
+</div></div>
+{nav3('analysis.html', 'اللغة والتحليل')}'''
+text_js = '<script>\n' + DECK_JS + '''(function(){
+var $=function(i){return document.getElementById(i)},us=[].slice.call(document.querySelectorAll('.unit')),ps=[].slice.call($('pills').children),
+ N=us.length,TOTAL=''' + str(n_lines) + ''',u=0,full=false,kit=deckKit($('sw'),$('deck'));
+function draw(dir){us.forEach(function(x,i){x.hidden=full||i!==u});$('cf').hidden=!full;
+ ps.forEach(function(b,i){press(b,!full&&i===u)});press($('tU'),!full);press($('tF'),full);
+ var start=full||u===0,end=full||u===N-1,k=us[u].querySelectorAll('.vl').length;
+ $('pv').setAttribute('aria-disabled',start?'true':'false');$('nx').hidden=end;$('end').hidden=!end;
+ $('c1').textContent=full?'النص كاملًا':'المقطع '+(u+1)+' من '+N;
+ $('c2').textContent=full?TOTAL+' أسطر · '+N+' مقاطع':(k===2?'سطران':k+' أسطر')+' من '+TOTAL;
+ try{history.replaceState(null,'',full?'#all':'#u'+(u+1))}catch(e){}
+ if(dir)kit.anim(dir)}
+function go(i,f,dir){u=i;full=f;draw(dir)}
+function next(){if(!full&&u<N-1)go(u+1,false,1)}
+function prev(){if(!full&&u>0)go(u-1,false,-1)}
+ps.forEach(function(b,i){b.onclick=function(){go(i,false,i>=u?1:-1)}});
+$('tU').onclick=function(){go(u,false,-1)};$('tF').onclick=function(){go(u,true,1)};
+$('nx').onclick=next;$('pv').onclick=prev;kit.keys(next,prev);
+var m=/^#u([1-4])$/.exec(location.hash);if(m)u=+m[1]-1;if(location.hash==='#all')full=true;
+draw(1);
 })();
 </script>'''
 page('text.html', 'النص والترجمة · أوديب ملكًا', text, text_js)
 
 # ------------------------------------------------------------------ language & analysis
+# Line-level sections of the team's file (lines 6 and 8).
+LINES[5]['overall'] = {'intro': 'يمكن تقسيم الجملة إلى جزأين:', 'parts': [
+    {'t': 'جملة الشرط', 'g': '', 'a': 'إذا كان هناك شر أقدم من الشر.'},
+    {'t': 'جملة جواب الشرط', 'g': '', 'a': 'فإن أوديبوس قد نال ذلك النصيب.'}]}
+LINES[5]['expr'] = [
+    {'g': 'εἰ δέ', 'a': 'تقديم افتراض أو شرط.'},
+    {'g': 'τι πρεσβύτερον', 'a': 'التعبير عن وجود شيء أقدم.'},
+    {'g': 'ἔτι κακοῦ', 'a': 'تأكيد المقارنة مع شر آخر.'},
+    {'g': 'τοῦτ’ ἔλαχ’', 'a': 'التعبير عن حصول الشخص على هذا النصيب.'},
+    {'g': 'Οἰδίπους', 'a': 'تحديد الشخصية التي وقع عليها هذا المصير.'}]
+LINES[7]['overall'] = {'intro': 'يمكن تقسيم الجملة إلى جزأين:', 'parts': [
+    {'t': 'الجزء الأول', 'g': 'κρείσσων γὰρ ἦσθα', 'a': 'فقد كنت أفضل.'},
+    {'t': 'الجزء الثاني', 'g': 'μηκέτ’ ὢν ἢ ζῶν τυφλός', 'a': 'ألا تكون موجودًا بدلًا من أن تعيش أعمى.'}]}
+LINES[7]['expr'] = [
+    {'g': 'κρείσσων γὰρ', 'a': 'التعبير عن الأفضلية والتعليل.'},
+    {'g': 'μηκέτ’ ὢν', 'a': 'التعبير عن عدم الوجود أو الموت.'},
+    {'g': 'ἢ ζῶν', 'a': 'المقارنة بين الموت والحياة.'},
+    {'g': 'ζῶν τυφλός', 'a': 'وصف حالة الحياة مع العمى.'}]
 open(os.path.join(ROOT, 'assets', 'analysis-data.js'), 'w', encoding='utf-8').write(
     'window.LINES=' + json.dumps(LINES, ensure_ascii=False, separators=(',', ':')) + ';\n')
-analysis = f'''{bar('03')}
-<h1>اللغة والتحليل</h1>
-<div class="stepper">
-<button class="round" type="button" id="pl" aria-label="السطر السابق" style="width:44px;height:44px">{CHEV_R}</button>
-<div class="lbl" id="ll" aria-live="polite">السطر 1 من 8</div>
-<button class="round" type="button" id="nl" aria-label="السطر التالي" style="width:44px;height:44px">{CHEV_L}</button>
+lpills = ''.join(f'<button class="pl" type="button" aria-label="السطر {i+1}">{i+1}</button>' for i in range(len(LINES)))
+analysis = f'''{bar2('03', 'اللغة والتحليل')}
+<div class="pills p8" id="pills" role="group" aria-label="السطور">{lpills}</div>
+<div class="band"><div class="cap" id="cap"></div><div class="words" id="words" dir="ltr" role="group" aria-label="كلمات السطر"></div><div class="ar" id="ba"></div></div>
+<div class="tabs" role="group" aria-label="طريقة العرض"><button class="tab" type="button" id="tW">كلمة كلمة</button><button class="tab" type="button" id="tL">السطر كاملًا</button></div>
+<div class="deck" id="deck"><div class="sw" id="sw">
+<article class="card2" id="cw">
+<div class="hd"><div class="w" lang="el" id="w"></div><div class="lm"><span class="lemma" lang="el" id="lemma"></span><span id="dash" aria-hidden="true">—</span><span class="mean" id="mean"></span></div></div>
+<div class="bd">
+<div><span class="lab">Morphological Analysis</span><span class="morph" id="morph"></span></div>
+<div><span class="lab">Syntactical Analysis</span><span class="fn" id="fn" hidden></span><span class="txt" id="synt"></span></div>
+<div><span class="lab">Functions in Context</span><span class="txt" id="func"></span></div>
+<div class="note" id="note" hidden></div>
+<div class="review" id="review" hidden></div>
 </div>
-<div class="band"><div class="gr" lang="el" id="bg"></div><div class="ar" id="ba"></div></div>
-<div class="chips" id="chips" role="group" aria-label="كلمات السطر"></div>
-<div class="wordbox"><div id="sw">
-<button class="flip y wcard" type="button" id="card" aria-pressed="false">
-<span class="face front"><span class="w" lang="el" id="w"></span><span class="lemma" lang="el" id="lemma"></span><span class="mean" id="mean"></span><span class="tap">اضغط لعرض التحليل</span></span>
-<span class="face back" dir="rtl">
-<span><span class="lab">Morphological Analysis</span><span class="morph" id="morph"></span></span>
-<span><span class="lab">Syntactical Analysis</span><span class="fn" id="fn" hidden></span><span class="txt" id="synt"></span></span>
-<span><span class="lab">Functions in Context</span><span class="txt" id="func"></span></span>
-<span class="note" id="note" hidden></span>
-<span class="review" id="review" hidden></span>
-</span>
-</button>
+</article>
+<article class="card2" id="cl" hidden>
+<div class="hd"><small>تحليل السطر كاملًا</small><div class="lg" lang="el" id="lg"></div></div>
+<div class="bd">
+<div><span class="lba">الترجمة</span><span class="txt" id="la"></span></div>
+<div id="ov" hidden><span class="lba">التحليل العام</span><span class="lab">Overall Syntactical Analysis</span><span class="txt" id="intro"></span><ol class="parts" id="parts"></ol></div>
+<div id="ex" hidden><span class="lba">وظائف التراكيب داخل السياق</span><span class="lab">Functions of Expressions</span><div class="ex" id="exprs"></div></div>
+<div id="lt" hidden><span class="lba">المعنى الأدبي للجملة</span><span class="txt" id="litp"></span></div>
+<div><span class="lba">كلمات السطر</span><div id="gloss"></div></div>
+</div>
+</article>
 </div></div>
-<p class="lit" id="lit" hidden></p>
-{nxt('context.html', 'التالي: السياق والتفسير')}'''
-analysis_js = '''<script src="assets/analysis-data.js"></script>
-<script>
-(function(){
-var L=window.LINES,li=0,wi=0,$=function(i){return document.getElementById(i)};
+{nav3('context.html', 'السياق والتفسير')}'''
+analysis_js = '<script src="assets/analysis-data.js"></script>\n<script>\n' + DECK_JS + '''(function(){
+var L=window.LINES,N=L.length,TOTAL=0,li=0,wi=0,isW=true,$=function(i){return document.getElementById(i)},kit=deckKit($('sw'),$('deck')),
+ ps=[].slice.call($('pills').children);
+L.forEach(function(l){TOTAL+=l.words.length});
 function fix(s){return String(s||'').replace(/([\\u0370-\\u03ff\\u1f00-\\u1fff][\\u2019\\-])/g,'$1\\u200e')}
-function word(){var x=L[li].words[wi],c=$('card');c.setAttribute('aria-pressed','false');
-  $('w').textContent=x.w;$('lemma').textContent=x.lemma===x.w?'':x.lemma;$('mean').textContent=fix(x.mean);
-  var sy=x.synt||'',fm=/^(Syntactical Function: [^.]*)\\.\\s*(.*)$/.exec(sy),fn=$('fn');fn.hidden=!fm;fn.textContent=fm?fm[1]:'';
-  $('morph').textContent=fix(x.morph);$('synt').textContent=fix(fm?fm[2]:sy);$('func').textContent=fix(x.func);
-  var n=$('note');n.hidden=!x.note;n.textContent=fix(x.note);var r=$('review');r.hidden=!x.review;r.textContent=fix(x.review);
-  [].forEach.call($('chips').children,function(b,i){b.setAttribute('aria-pressed',i===wi?'true':'false')});
-  var s=$('sw');s.classList.remove('swing');void s.offsetWidth;s.classList.add('swing');}
-function line(){var l=L[li];$('ll').textContent='السطر '+(li+1)+' من '+L.length;$('bg').textContent=l.g;$('ba').textContent=l.ar;
-  var ch=$('chips');ch.innerHTML='';l.words.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.className='chip';b.lang='el';
-    b.textContent=x.w;b.onclick=function(){wi=i;word()};ch.appendChild(b)});
-  var t=$('lit');t.hidden=!l.lit;t.innerHTML='';if(l.lit){var b=document.createElement('b');b.textContent='المعنى الأدبي للجملة';t.appendChild(b);t.appendChild(document.createTextNode(l.lit))}
-  wi=0;word();try{history.replaceState(null,'','#l'+(li+1))}catch(e){}}
-$('pl').onclick=function(){li=(li+L.length-1)%L.length;line()};
-$('nl').onclick=function(){li=(li+1)%L.length;line()};
-$('card').onclick=function(){var c=$('card');c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true')};
-var m=/^#l([1-8])$/.exec(location.hash);if(m)li=+m[1]-1;
-line();
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function gr(tag,cls,txt){var e=el(tag,cls,txt);e.lang='el';return e}
+function sent(box,t){box.innerHTML='';String(t).split(/\\.\\s+/).forEach(function(p,i,a){if(!p)return;if(i<a.length-1)p+='.';
+ var ar=(p.match(/[\\u0600-\\u06ff]/g)||[]).length,ot=(p.match(/[A-Za-z\\u0370-\\u03ff\\u1f00-\\u1fff]/g)||[]).length,d=el('span','ns',fix(p));
+ d.dir=ar>=ot?'rtl':'ltr';box.appendChild(d)})}
+function word(x){$('w').textContent=x.w;var same=x.lemma===x.w;$('lemma').hidden=same;$('dash').hidden=same;$('lemma').textContent=x.lemma;$('mean').textContent=fix(x.mean);
+ var sy=x.synt||'',fm=/^Syntactical Function:\\s*([^.]*)\\.\\s*(.*)$/.exec(sy),fn=$('fn');fn.hidden=!fm;fn.textContent=fm?fm[1]:'';
+ $('morph').textContent=fix(x.morph);var st=fm?fm[2]:sy;$('synt').hidden=!st;$('synt').textContent=fix(st);$('func').textContent=fix(x.func);
+ var n=$('note');n.hidden=!x.note;sent(n,x.note||'');var r=$('review');r.hidden=!x.review;r.textContent=fix(x.review)}
+function whole(l){$('lg').textContent=l.g;$('la').textContent=l.ar;
+ var o=l.overall;$('ov').hidden=!o;var p=$('parts');p.innerHTML='';
+ if(o){$('intro').textContent=o.intro;o.parts.forEach(function(x,i){var it=el('li'),d=el('div');it.appendChild(el('span','n',String(i+1)));
+  d.appendChild(el('b',null,x.t));if(x.g)d.appendChild(gr('span','g',x.g));d.appendChild(el('span','a',fix(x.a)));it.appendChild(d);p.appendChild(it)})}
+ var xs=$('exprs');xs.innerHTML='';$('ex').hidden=!l.expr;
+ (l.expr||[]).forEach(function(x){var d=el('div');d.appendChild(gr('span','g',x.g));d.appendChild(el('span','a',fix(x.a)));xs.appendChild(d)});
+ $('lt').hidden=!l.lit;$('litp').textContent=l.lit||'';
+ var g=$('gloss');g.innerHTML='';l.words.forEach(function(x,i){var b=el('button','gw');b.type='button';b.appendChild(gr('b',null,x.w));b.appendChild(el('span',null,fix(x.mean)));
+  b.onclick=function(){go(li,i,true,-1)};g.appendChild(b)})}
+function draw(dir){var l=L[li],n=l.words.length,before=0,i;for(i=0;i<li;i++)before+=L[i].words.length;
+ ps.forEach(function(b,k){press(b,k===li)});$('cap').textContent='السطر '+(li+1)+' من '+N+' · اضغط على أي كلمة';
+ var ws=$('words');ws.innerHTML='';l.words.forEach(function(x,k){var b=gr('button','wd',x.w);b.type='button';press(b,isW&&k===wi);
+  b.onclick=function(){go(li,k,true,k>=wi?1:-1)};ws.appendChild(b)});
+ $('ba').textContent=l.ar;press($('tW'),isW);press($('tL'),!isW);$('cw').hidden=!isW;$('cl').hidden=isW;
+ if(isW)word(l.words[wi]);else whole(l);
+ var start=isW?(li===0&&wi===0):li===0,end=isW?(li===N-1&&wi===n-1):li===N-1;
+ $('pv').setAttribute('aria-disabled',start?'true':'false');$('pv').setAttribute('aria-label',isW?'الكلمة السابقة':'السطر السابق');
+ $('nx').hidden=end;$('end').hidden=!end;$('nxl').textContent=isW?'الكلمة التالية':'السطر التالي';
+ $('c1').textContent=isW?'الكلمة '+(wi+1)+' من '+n:'السطر '+(li+1)+' من '+N;
+ $('c2').textContent=isW?(before+wi+1)+' من '+TOTAL+' كلمة':n+' كلمات في السطر';
+ try{history.replaceState(null,'','#l'+(li+1)+(isW?'w'+(wi+1):''))}catch(e){}
+ if(dir)kit.anim(dir)}
+function go(a,b,w,dir){li=a;wi=b;isW=w;draw(dir)}
+function next(){var n=L[li].words.length;if(!isW){if(li<N-1)go(li+1,0,false,1);return}
+ if(wi<n-1)go(li,wi+1,true,1);else if(li<N-1)go(li+1,0,true,1)}
+function prev(){if(!isW){if(li>0)go(li-1,0,false,-1);return}
+ if(wi>0)go(li,wi-1,true,-1);else if(li>0)go(li-1,L[li-1].words.length-1,true,-1)}
+ps.forEach(function(b,k){b.onclick=function(){go(k,0,isW,k>=li?1:-1)}});
+$('tW').onclick=function(){go(li,wi,true,-1)};$('tL').onclick=function(){go(li,wi,false,1)};
+$('nx').onclick=next;$('pv').onclick=prev;kit.keys(next,prev);
+var m=/^#l([1-8])(?:w(\\d+))?$/.exec(location.hash);
+if(m){li=+m[1]-1;if(m[2]){wi=Math.min(L[li].words.length,Math.max(1,+m[2]))-1}else{isW=false}}
+draw(1);
 })();
 </script>'''
 page('analysis.html', 'اللغة والتحليل · أوديب ملكًا', analysis, analysis_js)
@@ -186,12 +290,13 @@ def row(t=None, d=None, k=None, hl=False):
     b = f'<span class="k">{k}</span>' if k else ''
     return f'<div class="row{" hl" if hl else ""}">{a}{b}<span class="d">{d}</span></div>'
 
+# The quick-look card of each station.
 ST = [
  ('سوفوكليس', '<p class="lead">أحد أعظم ثلاثة شعراء تراجيديين في اليونان مع إسخيلوس ويوربيديس. وُلد في كولونوس قرب أثينا، وعاش معظم حياته فيها.</p>'
   '<div class="tiles"><div class="row"><span class="big">123</span><span class="d">مسرحية تقريبًا</span></div><div class="row"><span class="big">+20</span><span class="d">فوزًا بالمركز الأول</span></div><div class="row"><span class="big">406</span><span class="d">ق.م · الوفاة</span></div></div>'
   '<h3>مناصبه في أثينا</h3>' + row(k='443 ق.م', d='وزير خزانة') + row(k='من 441 إلى 440 ق.م', d='قائد عام مع بريكليس')
   + row(k='نحو 420 ق.م', d='قائد عام مع نيكياس') + row(k='عامي 412 و411 ق.م', d='واحد من عشرة مستشارين لإدارة شؤون أثينا')),
- ('العصر الذهبي الأثيني', '<p class="k" style="margin:0;font-size:15px">من 480 إلى 404 ق.م</p>'
+ ('العصر الذهبي الأثيني', '<p class="k" style="margin:0;font-size:15px;text-align:center">من 480 إلى 404 ق.م</p>'
   + row('عصر بريكليس', 'من نحو 461 إلى 429 ق.م: تعزيز قوة أثينا السياسية والعسكرية ودعم الحياة الثقافية.')
   + row('الديمقراطية الأثينية', 'مشاركة المواطنين الذكور الأحرار في القرار، مع استبعاد النساء والعبيد والأجانب.')
   + row('الازدهار المعماري', 'بناء البارثينون على الأكروبوليس بين 447 و432 ق.م رمزًا لقوة أثينا.')
@@ -215,52 +320,73 @@ ST = [
   + row('<span class="k gr">2</span> القدر لا مفر منه', 'مهما حاول الإنسان الهروب من قدره، يسير نحوه دون أن يدرك.')
   + row('<span class="k gr">3</span> حوار يكشف الصراع', 'يُظهر تحوّل أوديب من ملك يطلب الحقيقة إلى إنسان يواجه مصيره.')),
 ]
-SHORT = ['سوفوكليس', 'العصر الذهبي', 'الشخصيات', 'الأسطورة', 'دلالة المقطع']
+SHORT = ['سوفوكليس', 'العصر', 'الشخصيات', 'الأسطورة', 'المقطع']
+# Short chip label for every heading of the team's file, in order.
+CHIPS = [
+    ['التعريف', 'حياته الأدبية', 'أشهر مسرحياته', 'مكانته وتأثيره'],
+    ['زمن المسرحية', 'العصر الذهبي', 'أبرز الملامح', 'البيئة الفكرية', 'نهاية العصر'],
+    ['تمهيد', 'أوديب', 'يوكاستا', 'كريون', 'تيريسياس', 'لايوس'],
+    ['الأسطورة كاملة'],
+    ['أحداث المقطع', 'الخلفية الدينية', 'سبب الاختيار'],
+]
+MYTH_STEPS = ['1 · النبوءة', '2 · الطريق', '3 · العرش', '4 · الحقيقة', '5 · العقاب']
 
-
-def detail(blocks):
-    out, in_ul = '', False
-    for b in blocks:
-        if b[0] == 'li':
-            if not in_ul: out += '<ul>'; in_ul = True
-            out += f'<li><strong>{E(b[1])}:</strong> {E(b[2])}</li>'
-            continue
-        if in_ul: out += '</ul>'; in_ul = False
-        tag = {'h': 'h3', 's': 'h4', 'p': 'p'}[b[0]]
-        out += f'<{tag}>{E(b[1])}</{tag}>'
-    return out + ('</ul>' if in_ul else '')
-
-stops = ''.join(f'<button class="stop" type="button" data-i="{i}" aria-label="المحطة {i+1}: {SHORT[i]}">{i+1}</button>' for i in range(5))
-secs = ''.join(f'<section class="station" data-i="{i}" aria-label="{t}"><div class="st-head"><h2>{t}</h2>'
-               f'<button class="more" type="button" data-i="{i}">اقرأ التفاصيل</button></div>{body}</section>' for i, (t, body) in enumerate(ST))
-tpl = ''.join(f'<template id="d{i}">{detail(CTX[i])}</template>' for i in range(5))
-context = f'''{bar('04')}
-<h1>السياق والتفسير</h1>
-<nav class="stops" aria-label="محطات الرحلة">{stops}</nav>
-<div class="board">{secs}</div>
-<div class="nav2"><button class="pill ghost" type="button" id="pv">السابق</button><span class="place" id="place" aria-live="polite"></span><button class="pill" type="button" id="nx">التالي</button></div>
-<p class="foot"><a href="team.html" lang="en" dir="ltr">MYTHOS UNVEILED · Class 2027</a></p>
-<div class="veil" id="veil"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
-<div class="sheet-head"><div><small id="sh-k"></small><strong id="sh-t"></strong></div><button class="pill" type="button" id="close">إغلاق</button></div>
-<div class="sheet-body" id="sh-b" tabindex="0"></div>
-</div></div>
-{tpl}'''
-context_js = '''<script>
-(function(){
-var T=''' + json.dumps([t for t, _ in ST], ensure_ascii=False) + ''',s=0,$=function(i){return document.getElementById(i)},
- secs=[].slice.call(document.querySelectorAll('.station')),stops=[].slice.call(document.querySelectorAll('.stop')),veil=$('veil'),last=null;
-function show(i){s=(i+5)%5;secs.forEach(function(x,k){x.classList.toggle('on',k===s)});
-  stops.forEach(function(x,k){if(k===s)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});
-  $('place').textContent='المحطة '+(s+1)+' من 5';try{history.replaceState(null,'','#s'+(s+1))}catch(e){}}
-function open(i){last=document.activeElement;$('sh-k').textContent='المحطة '+(i+1)+' · النص الكامل';$('sh-t').textContent=T[i];
-  var b=$('sh-b');b.innerHTML='';b.appendChild($('d'+i).content.cloneNode(true));b.scrollTop=0;veil.classList.add('on');document.body.style.overflow='hidden';$('close').focus();}
-function close(){veil.classList.remove('on');document.body.style.overflow='';if(last)last.focus();}
-stops.forEach(function(b){b.onclick=function(){show(+b.dataset.i)}});
-[].forEach.call(document.querySelectorAll('.more'),function(b){b.onclick=function(){open(+b.dataset.i)}});
-$('pv').onclick=function(){show(s-1);window.scrollTo(0,0)};$('nx').onclick=function(){show(s+1);window.scrollTo(0,0)};
-$('close').onclick=close;veil.addEventListener('click',function(e){if(e.target===veil)close()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&veil.classList.contains('on'))close()});
-var m=/^#s([1-5])$/.exec(location.hash);show(m?+m[1]-1:0);
+ccards, csets, counts = '', '', []
+for i, (title, body) in enumerate(ST):
+    chapters = []
+    for b in CTX[i]:
+        if b[0] == 'h':
+            chapters.append([b[1], []])
+        else:
+            chapters[-1][1].append(b)
+    assert len(chapters) == len(CHIPS[i]), (i, [c[0] for c in chapters])
+    if i == 3:  # the myth: the team's five paragraphs, one per step
+        ps_ = chapters[0][1]
+        assert len(ps_) == len(MYTH_STEPS)
+        chapters[0][1] = [x for step, p in zip(MYTH_STEPS, ps_) for x in (['s', step], p)]
+    counts.append(len(chapters) + 1)
+    ccards += (f'<article class="card2 dark" data-s="{i}" data-c="0"{"" if i == 0 else " hidden"}><div class="hd"><small>نظرة سريعة</small><h2>{title}</h2></div>'
+               f'<div class="bd">{body}<button class="more2" type="button"><span>اقرأ النص الكامل</span>{CHEV_L}</button></div></article>')
+    for k, (h, items) in enumerate(chapters, 1):
+        inner = ''
+        for b in items:
+            if b[0] == 'li':
+                inner += f'<div class="li2"><b>{E(b[1])}</b><span>{E(b[2])}</span></div>'
+            elif b[0] == 's':
+                inner += f'<h4>{E(b[1])}</h4>'
+            else:
+                inner += f'<p>{E(b[1])}</p>'
+        ccards += (f'<article class="card2 chap2" data-s="{i}" data-c="{k}" hidden><div class="hd"><small>النص الكامل · {k} من {len(chapters)}</small><h2>{E(h)}</h2></div>'
+                   f'<div class="bd">{inner}</div></article>')
+    chips = ''.join(f'<button class="wd" type="button">{c}</button>' for c in ['نظرة سريعة'] + CHIPS[i])
+    csets += f'<div class="words chipset" role="group" aria-label="أجزاء المحطة"{"" if i == 0 else " hidden"}>{chips}</div>'
+spills = ''.join(f'<button class="pl" type="button">{s}</button>' for s in SHORT)
+context = f'''{bar2('04', 'السياق والتفسير')}
+<nav class="pills p5" id="pills" aria-label="المحطات">{spills}</nav>
+<div class="band"><div class="cap" id="cap"></div>{csets}</div>
+<div class="deck" id="deck"><div class="sw" id="sw">{ccards}</div></div>
+{nav3('team.html', 'فريق العمل')}'''
+context_js = '<script>\n' + DECK_JS + '''(function(){
+var T=''' + json.dumps([t for t, _ in ST], ensure_ascii=False) + ''',C=''' + json.dumps(counts) + ''',N=C.length,s=0,c=0,$=function(i){return document.getElementById(i)},
+ cards=[].slice.call(document.querySelectorAll('.card2')),sets=[].slice.call(document.querySelectorAll('.chipset')),ps=[].slice.call($('pills').children),
+ kit=deckKit($('sw'),$('deck'));
+function draw(dir){cards.forEach(function(x){x.hidden=!(+x.dataset.s===s&&+x.dataset.c===c)});
+ sets.forEach(function(x,i){x.hidden=i!==s;[].forEach.call(x.children,function(b,k){press(b,i===s&&k===c)})});
+ ps.forEach(function(b,i){press(b,i===s)});$('cap').textContent='المحطة '+(s+1)+' من '+N+' · '+T[s];
+ var start=s===0&&c===0,end=s===N-1&&c===C[s]-1;
+ $('pv').setAttribute('aria-disabled',start?'true':'false');$('nx').hidden=end;$('end').hidden=!end;
+ $('c1').textContent=(c+1)+' من '+C[s];$('c2').textContent='المحطة '+(s+1)+' من '+N;
+ try{history.replaceState(null,'','#s'+(s+1)+'c'+(c+1))}catch(e){}
+ if(dir)kit.anim(dir)}
+function go(a,b,dir){s=a;c=b;draw(dir)}
+function next(){if(c<C[s]-1)go(s,c+1,1);else if(s<N-1)go(s+1,0,1)}
+function prev(){if(c>0)go(s,c-1,-1);else if(s>0)go(s-1,C[s-1]-1,-1)}
+ps.forEach(function(b,i){b.onclick=function(){go(i,0,i>=s?1:-1)}});
+sets.forEach(function(x,i){[].forEach.call(x.children,function(b,k){b.onclick=function(){go(i,k,k>=c?1:-1)}})});
+[].forEach.call(document.querySelectorAll('.more2'),function(b){b.onclick=next});
+$('nx').onclick=next;$('pv').onclick=prev;kit.keys(next,prev);
+var m=/^#s([1-5])(?:c(\\d+))?$/.exec(location.hash);if(m){s=+m[1]-1;if(m[2])c=Math.min(C[s],Math.max(1,+m[2]))-1}
+draw(1);
 })();
 </script>'''
 page('context.html', 'السياق والتفسير · أوديب ملكًا', context, context_js)

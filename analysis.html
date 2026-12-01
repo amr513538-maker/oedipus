@@ -12,52 +12,92 @@
 </head>
 <body>
 <main class="app ">
-<div class="bar"><a class="back" href="index.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>الرئيسية</span></a><span class="count">03 / 04</span></div>
-<h1>اللغة والتحليل</h1>
-<div class="stepper">
-<button class="round" type="button" id="pl" aria-label="السطر السابق" style="width:44px;height:44px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-<div class="lbl" id="ll" aria-live="polite">السطر 1 من 8</div>
-<button class="round" type="button" id="nl" aria-label="السطر التالي" style="width:44px;height:44px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+<div class="bar"><a class="back" href="index.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>الرئيسية</span></a><h1>اللغة والتحليل</h1><span class="count s">03 / 04</span></div>
+<div class="pills p8" id="pills" role="group" aria-label="السطور"><button class="pl" type="button" aria-label="السطر 1">1</button><button class="pl" type="button" aria-label="السطر 2">2</button><button class="pl" type="button" aria-label="السطر 3">3</button><button class="pl" type="button" aria-label="السطر 4">4</button><button class="pl" type="button" aria-label="السطر 5">5</button><button class="pl" type="button" aria-label="السطر 6">6</button><button class="pl" type="button" aria-label="السطر 7">7</button><button class="pl" type="button" aria-label="السطر 8">8</button></div>
+<div class="band"><div class="cap" id="cap"></div><div class="words" id="words" dir="ltr" role="group" aria-label="كلمات السطر"></div><div class="ar" id="ba"></div></div>
+<div class="tabs" role="group" aria-label="طريقة العرض"><button class="tab" type="button" id="tW">كلمة كلمة</button><button class="tab" type="button" id="tL">السطر كاملًا</button></div>
+<div class="deck" id="deck"><div class="sw" id="sw">
+<article class="card2" id="cw">
+<div class="hd"><div class="w" lang="el" id="w"></div><div class="lm"><span class="lemma" lang="el" id="lemma"></span><span id="dash" aria-hidden="true">—</span><span class="mean" id="mean"></span></div></div>
+<div class="bd">
+<div><span class="lab">Morphological Analysis</span><span class="morph" id="morph"></span></div>
+<div><span class="lab">Syntactical Analysis</span><span class="fn" id="fn" hidden></span><span class="txt" id="synt"></span></div>
+<div><span class="lab">Functions in Context</span><span class="txt" id="func"></span></div>
+<div class="note" id="note" hidden></div>
+<div class="review" id="review" hidden></div>
 </div>
-<div class="band"><div class="gr" lang="el" id="bg"></div><div class="ar" id="ba"></div></div>
-<div class="chips" id="chips" role="group" aria-label="كلمات السطر"></div>
-<div class="wordbox"><div id="sw">
-<button class="flip y wcard" type="button" id="card" aria-pressed="false">
-<span class="face front"><span class="w" lang="el" id="w"></span><span class="lemma" lang="el" id="lemma"></span><span class="mean" id="mean"></span><span class="tap">اضغط لعرض التحليل</span></span>
-<span class="face back" dir="rtl">
-<span><span class="lab">Morphological Analysis</span><span class="morph" id="morph"></span></span>
-<span><span class="lab">Syntactical Analysis</span><span class="fn" id="fn" hidden></span><span class="txt" id="synt"></span></span>
-<span><span class="lab">Functions in Context</span><span class="txt" id="func"></span></span>
-<span class="note" id="note" hidden></span>
-<span class="review" id="review" hidden></span>
-</span>
-</button>
+</article>
+<article class="card2" id="cl" hidden>
+<div class="hd"><small>تحليل السطر كاملًا</small><div class="lg" lang="el" id="lg"></div></div>
+<div class="bd">
+<div><span class="lba">الترجمة</span><span class="txt" id="la"></span></div>
+<div id="ov" hidden><span class="lba">التحليل العام</span><span class="lab">Overall Syntactical Analysis</span><span class="txt" id="intro"></span><ol class="parts" id="parts"></ol></div>
+<div id="ex" hidden><span class="lba">وظائف التراكيب داخل السياق</span><span class="lab">Functions of Expressions</span><div class="ex" id="exprs"></div></div>
+<div id="lt" hidden><span class="lba">المعنى الأدبي للجملة</span><span class="txt" id="litp"></span></div>
+<div><span class="lba">كلمات السطر</span><div id="gloss"></div></div>
+</div>
+</article>
 </div></div>
-<p class="lit" id="lit" hidden></p>
-<a class="pill wide" href="context.html"><span>التالي: السياق والتفسير</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a>
+<div class="nav3"><button class="round" type="button" id="pv" aria-label="السابق"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="cnt" aria-live="polite"><b id="c1"></b><small id="c2"></small></div><button class="pill" type="button" id="nx"><span id="nxl">التالي</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><a class="pill" id="end" href="context.html" hidden><span>السياق والتفسير</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a></div>
 </main>
 <script src="assets/analysis-data.js"></script>
 <script>
+function deckKit(sw,deck){
+return{anim:function(dir){sw.classList.remove('nx','pv');void sw.offsetWidth;sw.classList.add(dir<0?'pv':'nx');
+  var r=deck.getBoundingClientRect();if(r.top<0)window.scrollBy(0,r.top-12)},
+ keys:function(next,prev){var x0=null,y0=0;
+  deck.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  deck.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.8){if(dx>0)next();else prev()}},{passive:true});
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')next();if(e.key==='ArrowRight')prev()})}}}
+function press(el,on){el.setAttribute('aria-pressed',on?'true':'false')}
 (function(){
-var L=window.LINES,li=0,wi=0,$=function(i){return document.getElementById(i)};
+var L=window.LINES,N=L.length,TOTAL=0,li=0,wi=0,isW=true,$=function(i){return document.getElementById(i)},kit=deckKit($('sw'),$('deck')),
+ ps=[].slice.call($('pills').children);
+L.forEach(function(l){TOTAL+=l.words.length});
 function fix(s){return String(s||'').replace(/([\u0370-\u03ff\u1f00-\u1fff][\u2019\-])/g,'$1\u200e')}
-function word(){var x=L[li].words[wi],c=$('card');c.setAttribute('aria-pressed','false');
-  $('w').textContent=x.w;$('lemma').textContent=x.lemma===x.w?'':x.lemma;$('mean').textContent=fix(x.mean);
-  var sy=x.synt||'',fm=/^(Syntactical Function: [^.]*)\.\s*(.*)$/.exec(sy),fn=$('fn');fn.hidden=!fm;fn.textContent=fm?fm[1]:'';
-  $('morph').textContent=fix(x.morph);$('synt').textContent=fix(fm?fm[2]:sy);$('func').textContent=fix(x.func);
-  var n=$('note');n.hidden=!x.note;n.textContent=fix(x.note);var r=$('review');r.hidden=!x.review;r.textContent=fix(x.review);
-  [].forEach.call($('chips').children,function(b,i){b.setAttribute('aria-pressed',i===wi?'true':'false')});
-  var s=$('sw');s.classList.remove('swing');void s.offsetWidth;s.classList.add('swing');}
-function line(){var l=L[li];$('ll').textContent='السطر '+(li+1)+' من '+L.length;$('bg').textContent=l.g;$('ba').textContent=l.ar;
-  var ch=$('chips');ch.innerHTML='';l.words.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.className='chip';b.lang='el';
-    b.textContent=x.w;b.onclick=function(){wi=i;word()};ch.appendChild(b)});
-  var t=$('lit');t.hidden=!l.lit;t.innerHTML='';if(l.lit){var b=document.createElement('b');b.textContent='المعنى الأدبي للجملة';t.appendChild(b);t.appendChild(document.createTextNode(l.lit))}
-  wi=0;word();try{history.replaceState(null,'','#l'+(li+1))}catch(e){}}
-$('pl').onclick=function(){li=(li+L.length-1)%L.length;line()};
-$('nl').onclick=function(){li=(li+1)%L.length;line()};
-$('card').onclick=function(){var c=$('card');c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true')};
-var m=/^#l([1-8])$/.exec(location.hash);if(m)li=+m[1]-1;
-line();
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function gr(tag,cls,txt){var e=el(tag,cls,txt);e.lang='el';return e}
+function sent(box,t){box.innerHTML='';String(t).split(/\.\s+/).forEach(function(p,i,a){if(!p)return;if(i<a.length-1)p+='.';
+ var ar=(p.match(/[\u0600-\u06ff]/g)||[]).length,ot=(p.match(/[A-Za-z\u0370-\u03ff\u1f00-\u1fff]/g)||[]).length,d=el('span','ns',fix(p));
+ d.dir=ar>=ot?'rtl':'ltr';box.appendChild(d)})}
+function word(x){$('w').textContent=x.w;var same=x.lemma===x.w;$('lemma').hidden=same;$('dash').hidden=same;$('lemma').textContent=x.lemma;$('mean').textContent=fix(x.mean);
+ var sy=x.synt||'',fm=/^Syntactical Function:\s*([^.]*)\.\s*(.*)$/.exec(sy),fn=$('fn');fn.hidden=!fm;fn.textContent=fm?fm[1]:'';
+ $('morph').textContent=fix(x.morph);var st=fm?fm[2]:sy;$('synt').hidden=!st;$('synt').textContent=fix(st);$('func').textContent=fix(x.func);
+ var n=$('note');n.hidden=!x.note;sent(n,x.note||'');var r=$('review');r.hidden=!x.review;r.textContent=fix(x.review)}
+function whole(l){$('lg').textContent=l.g;$('la').textContent=l.ar;
+ var o=l.overall;$('ov').hidden=!o;var p=$('parts');p.innerHTML='';
+ if(o){$('intro').textContent=o.intro;o.parts.forEach(function(x,i){var it=el('li'),d=el('div');it.appendChild(el('span','n',String(i+1)));
+  d.appendChild(el('b',null,x.t));if(x.g)d.appendChild(gr('span','g',x.g));d.appendChild(el('span','a',fix(x.a)));it.appendChild(d);p.appendChild(it)})}
+ var xs=$('exprs');xs.innerHTML='';$('ex').hidden=!l.expr;
+ (l.expr||[]).forEach(function(x){var d=el('div');d.appendChild(gr('span','g',x.g));d.appendChild(el('span','a',fix(x.a)));xs.appendChild(d)});
+ $('lt').hidden=!l.lit;$('litp').textContent=l.lit||'';
+ var g=$('gloss');g.innerHTML='';l.words.forEach(function(x,i){var b=el('button','gw');b.type='button';b.appendChild(gr('b',null,x.w));b.appendChild(el('span',null,fix(x.mean)));
+  b.onclick=function(){go(li,i,true,-1)};g.appendChild(b)})}
+function draw(dir){var l=L[li],n=l.words.length,before=0,i;for(i=0;i<li;i++)before+=L[i].words.length;
+ ps.forEach(function(b,k){press(b,k===li)});$('cap').textContent='السطر '+(li+1)+' من '+N+' · اضغط على أي كلمة';
+ var ws=$('words');ws.innerHTML='';l.words.forEach(function(x,k){var b=gr('button','wd',x.w);b.type='button';press(b,isW&&k===wi);
+  b.onclick=function(){go(li,k,true,k>=wi?1:-1)};ws.appendChild(b)});
+ $('ba').textContent=l.ar;press($('tW'),isW);press($('tL'),!isW);$('cw').hidden=!isW;$('cl').hidden=isW;
+ if(isW)word(l.words[wi]);else whole(l);
+ var start=isW?(li===0&&wi===0):li===0,end=isW?(li===N-1&&wi===n-1):li===N-1;
+ $('pv').setAttribute('aria-disabled',start?'true':'false');$('pv').setAttribute('aria-label',isW?'الكلمة السابقة':'السطر السابق');
+ $('nx').hidden=end;$('end').hidden=!end;$('nxl').textContent=isW?'الكلمة التالية':'السطر التالي';
+ $('c1').textContent=isW?'الكلمة '+(wi+1)+' من '+n:'السطر '+(li+1)+' من '+N;
+ $('c2').textContent=isW?(before+wi+1)+' من '+TOTAL+' كلمة':n+' كلمات في السطر';
+ try{history.replaceState(null,'','#l'+(li+1)+(isW?'w'+(wi+1):''))}catch(e){}
+ if(dir)kit.anim(dir)}
+function go(a,b,w,dir){li=a;wi=b;isW=w;draw(dir)}
+function next(){var n=L[li].words.length;if(!isW){if(li<N-1)go(li+1,0,false,1);return}
+ if(wi<n-1)go(li,wi+1,true,1);else if(li<N-1)go(li+1,0,true,1)}
+function prev(){if(!isW){if(li>0)go(li-1,0,false,-1);return}
+ if(wi>0)go(li,wi-1,true,-1);else if(li>0)go(li-1,L[li-1].words.length-1,true,-1)}
+ps.forEach(function(b,k){b.onclick=function(){go(k,0,isW,k>=li?1:-1)}});
+$('tW').onclick=function(){go(li,wi,true,-1)};$('tL').onclick=function(){go(li,wi,false,1)};
+$('nx').onclick=next;$('pv').onclick=prev;kit.keys(next,prev);
+var m=/^#l([1-8])(?:w(\d+))?$/.exec(location.hash);
+if(m){li=+m[1]-1;if(m[2]){wi=Math.min(L[li].words.length,Math.max(1,+m[2]))-1}else{isW=false}}
+draw(1);
 })();
 </script>
 </body>
